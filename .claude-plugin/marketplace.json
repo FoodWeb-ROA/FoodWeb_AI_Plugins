@@ -12,8 +12,8 @@
     {
       "name": "superpowers-foodweb",
       "source": "./superpowers-foodweb",
-      "description": "FoodWeb fork of obra/superpowers: skills for TDD, debugging, planning, and multi-agent orchestration. Customized for FoodWeb — worktrees pinned to .worktrees/ and opt-in only, dynamic-workflow-aware execution, generic (platform-agnostic) tooling.",
-      "version": "5.1.0",
+      "description": "FoodWeb fork of obra/superpowers (upstream v7.0.0): brainstorming, planning, testing, debugging, code review, and multi-agent orchestration skills, plus the always-on FoodWeb working agreement (communication, comments, git, testing, plans). Claude Code only.",
+      "version": "7.1.0",
       "author": {
         "name": "FoodWeb",
         "email": "arnav@foodweb.ai"
@@ -25,23 +25,6 @@
         "planning",
         "workflows",
         "foodweb"
-      ]
-    },
-    {
-      "name": "laterm",
-      "source": "./laterm",
-      "description": "Renders LaTeX math in the terminal while you use Claude Code. A PTY wrapper (`laterm claude`) rewrites $...$ / $$...$$ in the output stream into inline-image escapes (iTerm2 / Kitty protocols), plus a skill that keeps Claude's math renderable.",
-      "version": "0.1.0",
-      "author": {
-        "name": "FoodWeb",
-        "email": "arnav@foodweb.ai"
-      },
-      "keywords": [
-        "latex",
-        "math",
-        "terminal",
-        "mathjax",
-        "rendering"
       ]
     }
   ]

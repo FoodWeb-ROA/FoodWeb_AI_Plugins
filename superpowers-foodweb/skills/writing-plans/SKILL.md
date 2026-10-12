@@ -7,17 +7,15 @@ description: Use when you have a spec or requirements for a multi-step task, bef
 
 ## Overview
 
-Write comprehensive implementation plans assuming the engineer has zero context for our codebase and questionable taste. Document everything they need to know: which files to touch for each task, code, testing, docs they might need to check, how to test it. Give them the whole plan as bite-sized tasks. DRY. YAGNI. TDD. Frequent commits.
-
-Assume they are a skilled developer, but know almost nothing about our toolset or problem domain. Assume they don't know good test design very well.
+Write implementation plans for an engineer who has not seen this codebase or this spec. Assume they write idiomatic code in the project's language once they know the exact interface and the exact test, and that they will make a reasonable choice wherever the plan leaves one open. What they cannot know is what you decided: which files, which names and signatures, which values from the spec, which tests prove each task. Document those. Give them the whole plan as bite-sized tasks. DRY. YAGNI. Tests per the working agreement. Commit steps per task — they run only when per-task commits are agreed (see Execution Handoff).
 
 **Announce at start:** "I'm using the writing-plans skill to create the implementation plan."
 
-**Context:** Run in a dedicated worktree only if the user opted into one at session start (see superpowers-foodweb:using-git-worktrees); otherwise work in the current checkout. Never auto-create a worktree or stop to ask.
+**Context:** Run in a dedicated worktree only if your human partner opted into one at session start (see superpowers-foodweb:using-git-worktrees); otherwise work in the current checkout. Never auto-create a worktree or stop to ask.
 
-**Expand the spec file in place — do not start a new document.** Brainstorming wrote the spec as the skeleton of this plan: the `.md` file already holds the section/task structure and the design decision behind each section. Your job is to expand that same file, filling each section with the technical depth it requires — exact file paths, complete code, test code, commands. Keep the skeleton's structure and decisions; add the implementation detail underneath. The spec and the plan are one evolving document, not two.
+**Expand the spec file in place — do not start a new document.** Brainstorming wrote the spec as the skeleton of this plan: the `.md` file already holds the section/task structure and the design decision behind each section. Expand that same file, filling each section with what the implementer needs (see "What a Step Contains"). Keep the skeleton's structure and decisions; add the implementation detail underneath. The spec and the plan are one evolving document, not two.
 
-**Use Cursor plan tool to write the plan.**
+**The plan lives in `docs/plans/`** — the file brainstorming wrote, not plan mode. If there is no spec file (the requirements came straight from your human partner), create `docs/plans/YYYY-MM-DD-<feature>.md` yourself, from the Plan Document Header down. Keep the `### Task N:` headings below exactly: the execution helpers (`task-brief`, `sdd-workspace`) find tasks by them.
 
 ## Scope Check
 
@@ -34,15 +32,23 @@ Before defining tasks, map out which files will be created or modified and what 
 
 This structure informs the task decomposition. Each task should produce self-contained changes that make sense independently.
 
-## Bite-Sized Task Granularity
+## Task Right-Sizing
 
-**Each step is one action (2-5 minutes):**
+A task is the smallest unit that carries its own test cycle and is worth a
+fresh reviewer's gate. When drawing task boundaries: fold setup,
+configuration, scaffolding, and documentation steps into the task whose
+deliverable needs them; split only where a reviewer could meaningfully
+reject one task while approving its neighbor. Each task ends with an
+independently testable deliverable.
 
+## Step Granularity
+
+**Each step is one action with a checkable result:**
 - "Write the failing test" - step
 - "Run it to make sure it fails" - step
 - "Implement the minimal code to make the test pass" - step
 - "Run the tests and make sure they pass" - step
-- "Commit" - step
+- "Commit" - step (skipped when the run is uncommitted)
 
 ## Plan Document Header
 
@@ -59,6 +65,28 @@ This structure informs the task decomposition. Each task should produce self-con
 
 **Tech Stack:** [Key technologies/libraries]
 
+**Spec:** [the design sections of this same document — the plan argues
+from them; if the design also lives in a separate file, its path]
+
+## Global Constraints
+
+[The spec's project-wide requirements — version floors, dependency limits,
+naming and copy rules, platform requirements — one line each, with exact
+values copied verbatim from the spec. Every task's requirements implicitly
+include this section.]
+
+## Review Focus
+
+[The five input classes or failure modes the spec implies but no task's
+tests exercise that are most likely to bite a person using this software
+— one line each, naming the input or condition and the behavior a
+reasonable person would expect, most likely first. The spec is a vision
+document: it says what the software must do, not everything it will
+meet, and its silence on an input is not permission for that input to
+break the program. Write the list here, once, with the spec in front of
+you. Then, for each line, add the test that pins it to the task that
+owns the code, in that task's own step style.]
+
 ---
 ```
 
@@ -68,10 +96,15 @@ This structure informs the task decomposition. Each task should produce self-con
 ### Task N: [Component Name]
 
 **Files:**
-
 - Create: `exact/path/to/file.py`
 - Modify: `exact/path/to/existing.py:123-145`
 - Test: `tests/exact/path/to/test.py`
+
+**Interfaces:**
+- Consumes: [what this task uses from earlier tasks — exact signatures]
+- Produces: [what later tasks rely on — exact function names, parameter
+  and return types. A task's implementer sees only their own task; this
+  block is how they learn the names and types neighboring tasks use.]
 
 - [ ] **Step 1: Write the failing test**
 
@@ -86,12 +119,11 @@ def test_specific_behavior():
 Run: `pytest tests/path/test.py::test_name -v`
 Expected: FAIL with "function not defined"
 
-- [ ] **Step 3: Write minimal implementation**
+- [ ] **Step 3: Implement `function(input: InputType) -> ResultType` in `exact/path/to/file.py`**
 
-```python
-def function(input):
-    return expected
-```
+One line on the approach when the signature and the test leave a choice
+(which library call, which data structure); a code block only for an
+algorithm they do not determine.
 
 - [ ] **Step 4: Run test to verify it passes**
 
@@ -106,23 +138,28 @@ git commit -m "feat: add specific feature"
 ```
 ````
 
-## No Placeholders
+## What a Step Contains
 
-Every step must contain the actual content an engineer needs. These are **plan failures** — never write them:
+A step is done when the implementer can write exactly one reasonable thing
+from it. That is the whole requirement: unambiguous, not complete. Each kind
+of step carries what makes it unambiguous and nothing more:
 
-- "TBD", "TODO", "implement later", "fill in details"
-- "Add appropriate error handling" / "add validation" / "handle edge cases"
-- "Write tests for the above" (without actual test code)
-- "Similar to Task N" (repeat the code — the engineer may be reading tasks out of order)
-- Steps that describe what to do without showing how (code blocks required for code steps)
-- References to types, functions, or methods not defined in any task
+- **A test step:** the test's name and its assertions, as code, with the
+  spec's exact values in them.
+- **A code step:** the exact signature (name, parameters, return type), the
+  file it lives in, and the specific values the spec pins. The implementer
+  writes the body. A body appears only for an algorithm the signature and
+  tests do not determine, or for exact copy the spec fixes.
+- **A verification step:** the command to run and the output that means it
+  passed.
+- **A reference to another task:** that task's Interfaces block says what
+  to use; the plan does not repeat that task's code.
 
-## Remember
-
-- Exact file paths always
-- Complete code in every step — if a step changes code, show the code
-- Exact commands with expected output
-- DRY, YAGNI, TDD, frequent commits
+A plan is the set of decisions the implementer cannot make alone. A plan
+longer than the code it describes has written the code instead. Lines that
+decide nothing ("TBD", "handle edge cases", "add appropriate validation",
+"write tests for the above", a type or function no task defines) are the
+opposite failure, and the self-review catches both.
 
 ## Self-Review
 
@@ -130,43 +167,43 @@ After writing the complete plan, look at the spec with fresh eyes and check the 
 
 **1. Spec coverage:** Skim each section/requirement in the spec. Can you point to a task that implements it? List any gaps.
 
-**2. Placeholder scan:** Search your plan for red flags — any of the patterns from the "No Placeholders" section above. Fix them.
+**2. Step scan:** Every step must let the implementer write exactly one reasonable thing, and no step may carry more than that: a line that decides nothing is a gap, a function body the signature and tests already determine is a transcript. Fix both.
 
 **3. Type consistency:** Do the types, method signatures, and property names you used in later tasks match what you defined in earlier tasks? A function called `clearLayers()` in Task 3 but `clearFullLayers()` in Task 7 is a bug.
 
+**4. Review Focus:** For each input class or failure mode the spec implies, is there a task whose tests exercise it? The five uncovered ones most likely to bite a person go in the Review Focus section, and each line there gets its test added to the owning task. An empty section means you checked and found none, not that you skipped the check.
+
+**5. Proportion:** Compare the plan's length to the spec's. A plan several times longer than the spec it implements is a transcript of the program, not a plan. If code blocks are most of the document, replace bodies with signatures, test names and assertions, and check that each step is still unambiguous.
+
 If you find issues, fix them inline. No need to re-review — just fix and move on. If you find a spec requirement with no task, add the task.
 
-**Genuinely new fork:** Expanding the spec is mechanical — proceed by default and don't solicit review. But if it surfaces a genuinely new fork the spec never anticipated (more than one viable path forward, and a wrong guess means meaningful rework), surface it to the user before continuing rather than silently choosing — the same bar as brainstorming's Conditional Review Gate. Routine implementation choices don't qualify; when truly unsure, ask.
+**Genuinely new fork:** Expanding the spec is mechanical — proceed by default and don't solicit review. But if it surfaces a genuinely new fork the spec never anticipated (more than one viable path forward, and a wrong guess means meaningful rework), surface it to your human partner before continuing rather than silently choosing — the same bar as brainstorming's Conditional Review Gate. Routine implementation choices don't qualify; when truly unsure, ask.
 
 ## Execution Handoff
 
-After saving the plan, **choose the execution mode yourself** from the plan's shape — don't ask the user. The plan you just wrote tells you what you need: how many tasks, how coupled they are, how parallelizable.
+After saving and self-reviewing the plan, **choose the execution mode yourself** from the plan's shape — don't ask. If your human partner already named a method, use theirs. The plan you just wrote tells you what you need: how many tasks, how coupled they are, what a shipped mistake would cost.
 
-Score the plan against these signals:
-
-**Use Subagent-Driven when the work is large or parallelizable:**
+**Use Subagent-driven when the work is large or parallelizable:**
 
 - Many tasks (roughly 4+), or the plan spans multiple files/components.
-- Tasks are independent — they touch disjoint files or have no ordering dependency, so fresh subagents can run them without shared in-session state.
-- Each task is self-contained enough to hand to an agent with zero prior context (your bite-sized tasks already are).
-- Context would otherwise bloat: long plan, lots of code per task, or you want a clean joint spec + quality review per task.
+- Tasks are independent — they touch disjoint files or share only the interfaces their Interfaces blocks name.
+- A shipped mistake would be expensive, so a review gate on every task earns its cost.
+- Context would otherwise bloat: a long plan, or lots of code per task.
 
-**Use Inline Execution when the work is small or tightly coupled:**
+**Use Native when the work is small or tightly coupled:**
 
 - Few tasks (roughly 1–3), or the whole plan fits comfortably in one working context.
-- Tasks are sequential and interdependent — later tasks build directly on state, decisions, or discoveries from earlier ones, so a fresh subagent would lose necessary context.
-- Fast feedback matters more than isolation; batch execution with checkpoints is enough review.
+- Tasks are sequential and interdependent — later tasks build directly on state or discoveries from earlier ones.
+- Cost and speed matter more than per-task review; one whole-branch review at the end is enough.
 
-When signals conflict (e.g. many tasks but tightly sequential), prefer the mode matching the dominant constraint: **coupling beats count** — heavy interdependence pushes toward inline even with many tasks; broad independence pushes toward subagents even for a medium plan.
+When signals conflict (many tasks but tightly sequential), the dominant constraint wins: **coupling beats count** — heavy interdependence pushes toward Native even with many tasks; broad independence pushes toward Subagent-driven even for a medium plan.
 
-**State the decision, then proceed** — e.g. "8 independent tasks across separate modules → executing subagent-driven." Don't pause for confirmation; the user can redirect if they disagree.
+**State the decision, then proceed** — e.g. "8 independent tasks across separate modules → executing subagent-driven." Link the plan so your human partner can read it, but don't pause for confirmation; they can redirect.
 
-**If Subagent-Driven:**
+**Commits.** In a local session, commits need your human partner's agreement (working agreement, Git). Native runs uncommitted unless they asked for commits. Subagent-driven needs per-task commits: if they haven't already agreed, ask once — "OK to commit after each task?" — and on a no, run Native uncommitted instead. Remote sessions commit freely.
 
+**If Subagent-driven:**
 - **REQUIRED SUB-SKILL:** Use superpowers-foodweb:subagent-driven-development
-- Fresh subagent per task + single joint review (spec + quality)
 
-**If Inline Execution:**
-
+**If Native:**
 - **REQUIRED SUB-SKILL:** Use superpowers-foodweb:executing-plans
-- Batch execution with checkpoints for review

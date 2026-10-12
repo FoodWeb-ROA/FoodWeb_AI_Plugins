@@ -7,7 +7,7 @@ description: Use when implementing any feature or bugfix, before writing impleme
 
 ## Overview
 
-Write the test first. Watch it fail. Write minimal code to pass.
+Aim for high test coverage of behavior, with depth proportional to risk. For bug fixes and risky logic: write the test first, watch it fail, write minimal code to pass.
 
 **Core principle:** If you didn't watch the test fail, you don't know if it tests the right thing.
 
@@ -15,31 +15,27 @@ Write the test first. Watch it fail. Write minimal code to pass.
 
 ## When to Use
 
-**Always:**
+Every change that adds or alters behavior — features, bug fixes, refactors — falls in one of three tiers:
 
-- New features
-- Bug fixes
-- Refactoring
-- Behavior changes
+| Tier | What | Tests |
+|------|------|-------|
+| **Test-first** | Bug fixes, and risky logic: branching, validation, data transformations, state transitions, error handling, anything touching money, permissions, data integrity, or concurrency | Red-Green-Refactor below; the Iron Law applies |
+| **Tests ship with it** | All other non-trivial logic | Tests written first or alongside, in the same change, before you call it done; depth scales with blast radius |
+| **No tests** | Trivial code: constants, plain assertions, pass-through wiring, simple getters; frontend appearance (spacing, colors, typography, animation); generated code; config files; throwaway prototypes | None — a test here costs maintenance and protects nothing |
 
-**Exceptions:**
+For code that calls an external dependency, test your code's contract with it (what you send, how you handle what comes back), not the dependency's own behavior.
 
-- Throwaway prototypes
-- Generated code
-- Frontend component design, appearance, visual polish, or visual performance
-- Configuration files
-- External dependencies
+Unsure which tier? Pick the higher one. "Skip tests just this once" for non-trivial code is rationalization.
 
 ## The Iron Law
 
 ```
-NO PRODUCTION LOGIC WITHOUT A FAILING TEST FIRST
+NO BUG FIX OR RISKY LOGIC WITHOUT A FAILING TEST FIRST
 ```
 
-Write code before the test? Delete it. Start over.
+In the test-first tier, wrote code before the test? Delete it. Start over.
 
 **No exceptions:**
-
 - Don't keep it as "reference"
 - Don't "adapt" it while writing tests
 - Don't look at it
@@ -85,13 +81,12 @@ test('retries failed operations 3 times', async () => {
     return 'success';
   };
 
-const result = await retryOperation(operation);
+  const result = await retryOperation(operation);
 
-expect(result).toBe('success');
-expect(attempts).toBe(3);
+  expect(result).toBe('success');
+  expect(attempts).toBe(3);
 });
-
-````
+```
 Clear name, tests real behavior, one thing
 </Good>
 
@@ -105,17 +100,14 @@ test('retry works', async () => {
   await retryOperation(mock);
   expect(mock).toHaveBeenCalledTimes(3);
 });
-````
-
+```
 Vague name, tests mock not code
 </Bad>
 
 **Requirements:**
-
 - One behavior
 - Clear name
 - Real code (no mocks unless unavoidable)
-- Observable behavior, not implementation details
 
 ### Verify RED - Watch It Fail
 
@@ -126,7 +118,6 @@ npm test path/to/test.test.ts
 ```
 
 Confirm:
-
 - Test fails (not errors)
 - Failure message is expected
 - Fails because feature missing (not typos)
@@ -182,7 +173,6 @@ npm test path/to/test.test.ts
 ```
 
 Confirm:
-
 - Test passes
 - Other tests still pass
 - Output pristine (no errors, warnings)
@@ -191,10 +181,19 @@ Confirm:
 
 **Other tests fail?** Fix now.
 
+**"Other tests" means the project's suite, not just your file.** A
+green run of the test you wrote is not a green suite. Before you call
+the change done, run the project's test command (bare `pytest`,
+`npm test`, `cargo test` — whatever the repo uses) even when your task
+named only one test file. A scope statement in your task bounds the
+deliverable, not your verification. Any failure that run shows —
+including one you didn't cause — goes in your report by name; a red
+test you watched scroll past and didn't mention is a report falsified
+by omission.
+
 ### REFACTOR - Clean Up
 
 After green only:
-
 - Remove duplication
 - Improve names
 - Extract helpers
@@ -207,98 +206,42 @@ Next failing test for next feature.
 
 ## Good Tests
 
-| Quality            | Good                                                                                          | Bad                                                                                      |
-| ------------------ | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| **Minimal**        | One thing. "and" in name? Split it.                                                           | `test('validates email and domain and whitespace')`                                      |
-| **Clear**          | Name describes behavior                                                                       | `test('test1')`                                                                          |
-| **Shows intent**   | Demonstrates desired API                                                                      | Obscures what code should do                                                             |
-| **Behavior-based** | Verifies user-visible or externally observable outcomes                                       | Verifies helper names, internal calls, exact code shape, or other implementation details |
-| **Risk-focused**   | Covers branching, validation, transformations, failure modes, and other logic likely to break | Spends effort on code that is obvious, static, or unlikely to fail meaningfully          |
+| Quality | Good | Bad |
+|---------|------|-----|
+| **Minimal** | One thing. "and" in name? Split it. | `test('validates email and domain and whitespace')` |
+| **Clear** | Name describes behavior | `test('test1')` |
+| **Shows intent** | Demonstrates desired API | Obscures what code should do |
+| **Behavior-based** | Verifies user-visible or externally observable outcomes | Verifies helper names, internal calls, exact code shape, or other implementation details |
+| **Risk-focused** | Covers branching, validation, transformations, failure modes, and other logic likely to break | Spends effort on code that is obvious, static, or unlikely to fail meaningfully |
 
-Good tests pull hardest on the logic most likely to break: conditionals, edge cases, data transformations, state transitions, and error handling.
+Good tests pull hardest on the logic most likely to break: conditionals, edge cases, data transformations, state transitions, and error handling. Frontend appearance (spacing, colors, typography, pixel alignment, animation smoothness) and visual-performance claims ("feels smooth") earn no tests.
 
-## Don't Test These Things
-
-- Frontend design or appearance details such as spacing, colors, typography, pixel alignment, animation smoothness, or general visual polish
-- Visual performance claims such as "feels smooth" or "looks fast"
-- Assertions that only restate what code was written, such as checking a helper exists, a private method was called, or a literal mirrors the current implementation
-- Trivial tautologies that prove no behavior, such as asserting the same constant you just hard-coded in the implementation
-
-If the test would fail because you refactored internals without changing behavior, it is probably the wrong test.
-
-If the test asks "did we write the code this way?" instead of "what behavior changed for callers or users?", delete it and rewrite it.
-
-## Why Order Matters
-
-**"I'll write tests after to verify it works"**
-
-Tests written after code pass immediately. Passing immediately proves nothing:
-
-- Might test wrong thing
-- Might test implementation, not behavior
-- Might miss edge cases you forgot
-- You never saw it catch the bug
-
-Test-first forces you to see the test fail, proving it actually tests something.
-
-**"I already manually tested all the edge cases"**
-
-Manual testing is ad-hoc. You think you tested everything but:
-
-- No record of what you tested
-- Can't re-run when code changes
-- Easy to forget cases under pressure
-- "It worked when I tried it" ≠ comprehensive
-
-Automated tests are systematic. They run the same way every time.
-
-**"Deleting X hours of work is wasteful"**
-
-Sunk cost fallacy. The time is already gone. Your choice now:
-
-- Delete and rewrite with TDD (X more hours, high confidence)
-- Keep it and add tests after (30 min, low confidence, likely bugs)
-
-The "waste" is keeping code you can't trust. Working code without real tests is technical debt.
-
-**"TDD is dogmatic, being pragmatic means adapting"**
-
-TDD IS pragmatic:
-
-- Finds bugs before commit (faster than debugging after)
-- Prevents regressions (tests catch breaks immediately)
-- Documents behavior (tests show how to use code)
-- Enables refactoring (change freely, tests catch breaks)
-
-"Pragmatic" shortcuts = debugging in production = slower.
-
-**"Tests after achieve the same goals - it's spirit not ritual"**
-
-No. Tests-after answer "What does this do?" Tests-first answer "What should this do?"
-
-Tests-after are biased by your implementation. You test what you built, not what's required. You verify remembered edge cases, not discovered ones.
-
-Tests-first force edge case discovery before implementing. Tests-after verify you remembered everything (you didn't).
-
-30 minutes of tests after ≠ TDD. You get coverage, lose proof tests work.
+When writing or changing any test, read [writing-good-tests.md](writing-good-tests.md) for the rules that keep tests honest:
+- Name the production change that would make the test fail — before writing it
+- Assert on real behavior, never on mock behavior
+- Keep test-only code in test utilities, out of production classes
+- Understand a dependency's side effects before mocking it
 
 ## Common Rationalizations
 
-| Excuse                                 | Reality                                                                 |
-| -------------------------------------- | ----------------------------------------------------------------------- |
-| "Too simple to test"                   | Simple code breaks. Test takes 30 seconds.                              |
-| "I'll test after"                      | Tests passing immediately prove nothing.                                |
-| "Tests after achieve same goals"       | Tests-after = "what does this do?" Tests-first = "what should this do?" |
-| "Already manually tested"              | Ad-hoc ≠ systematic. No record, can't re-run.                           |
-| "Deleting X hours is wasteful"         | Sunk cost fallacy. Keeping unverified code is technical debt.           |
-| "Keep as reference, write tests first" | You'll adapt it. That's testing after. Delete means delete.             |
-| "Need to explore first"                | Fine. Throw away exploration, start with TDD.                           |
-| "Test hard = design unclear"           | Listen to test. Hard to test = hard to use.                             |
-| "TDD will slow me down"                | TDD faster than debugging. Pragmatic = test-first.                      |
-| "Manual test faster"                   | Manual doesn't prove edge cases. You'll re-test every change.           |
-| "Existing code has no tests"           | You're improving it. Add tests for existing code.                       |
+| Excuse | Reality |
+|--------|---------|
+| "Too simple to test" | Simple ≠ trivial. If it branches, transforms, or validates, it gets a test. Only code with no logic skips. |
+| "It's not risky, so it needs no test" | Non-trivial code always ships with tests. Risk sets depth and whether the test comes first, not whether it exists. |
+| "I'll test after" | Tests written after pass immediately — which proves nothing. They may test the wrong thing, test the implementation instead of the behavior, or miss the edge case you forgot. You never watched it fail, so you never proved it can catch the bug. Test-first forces that failure. |
+| "Tests after achieve same goals (spirit not ritual)" | Tests-after answer "what does this do?"; tests-first answer "what should this do?" Tests written after are biased by the code you already wrote — you verify the cases you remembered, not the ones you'd have discovered. Coverage without proof the tests work. |
+| "Already manually tested" | Manual testing is ad-hoc: no record of what you covered, no way to re-run it when the code changes, easy to forget cases under pressure. "Worked when I tried it" ≠ comprehensive. Automated tests run the same way every time. |
+| "Deleting X hours is wasteful" | Sunk cost fallacy — that time is already spent either way. The real choice: rewrite with TDD (high confidence) vs. keep it and bolt tests on after (low confidence, likely bugs). Keeping code you can't trust is the waste. |
+| "Keep as reference, write tests first" | You'll adapt it. That's testing after. Delete means delete. |
+| "Need to explore first" | Fine. Throw away exploration, start with TDD. |
+| "Test hard = design unclear" | Listen to test. Hard to test = hard to use. |
+| "TDD will slow me down" | TDD IS the pragmatic path: catches bugs before commit, prevents regressions, lets you refactor without fear. "Pragmatic" shortcuts mean debugging in production — slower, not faster. |
+| "Manual test faster" | Manual doesn't prove edge cases. You'll re-test every change. |
+| "Existing code has no tests" | You're improving it. Add tests for existing code. |
 
 ## Red Flags - STOP and Start Over
+
+In the test-first tier:
 
 - Code before test
 - Test after implementation
@@ -321,34 +264,30 @@ Tests-first force edge case discovery before implementing. Tests-after verify yo
 **Bug:** Empty email accepted
 
 **RED**
-
 ```typescript
-test("rejects empty email", async () => {
-  const result = await submitForm({ email: "" });
-  expect(result.error).toBe("Email required");
+test('rejects empty email', async () => {
+  const result = await submitForm({ email: '' });
+  expect(result.error).toBe('Email required');
 });
 ```
 
 **Verify RED**
-
 ```bash
 $ npm test
 FAIL: expected 'Email required', got undefined
 ```
 
 **GREEN**
-
 ```typescript
 function submitForm(data: FormData) {
   if (!data.email?.trim()) {
-    return { error: "Email required" };
+    return { error: 'Email required' };
   }
   // ...
 }
 ```
 
 **Verify GREEN**
-
 ```bash
 $ npm test
 PASS
@@ -361,25 +300,25 @@ Extract validation for multiple fields if needed.
 
 Before marking work complete:
 
-- [ ] Every new function/method has a test
-- [ ] Watched each test fail before implementing
-- [ ] Each test failed for expected reason (feature missing, not typo)
+- [ ] Every piece of non-trivial logic has a test; trivial code has none
+- [ ] Bug fixes and risky logic: watched each test fail before implementing
+- [ ] Each test-first test failed for expected reason (feature missing, not typo)
 - [ ] Wrote minimal code to pass each test
 - [ ] All tests pass
 - [ ] Output pristine (no errors, warnings)
 - [ ] Tests use real code (mocks only if unavoidable)
 - [ ] Edge cases and errors covered
 
-Can't check all boxes? You skipped TDD. Start over.
+Can't check all boxes? Finish the tests before calling it done.
 
 ## When Stuck
 
-| Problem                | Solution                                                             |
-| ---------------------- | -------------------------------------------------------------------- |
+| Problem | Solution |
+|---------|----------|
 | Don't know how to test | Write wished-for API. Write assertion first. Ask your human partner. |
-| Test too complicated   | Design too complicated. Simplify interface.                          |
-| Must mock everything   | Code too coupled. Use dependency injection.                          |
-| Test setup huge        | Extract helpers. Still complex? Simplify design.                     |
+| Test too complicated | Design too complicated. Simplify interface. |
+| Must mock everything | Code too coupled. Use dependency injection. |
+| Test setup huge | Extract helpers. Still complex? Simplify design. |
 
 ## Debugging Integration
 
@@ -387,21 +326,12 @@ Bug found? Write failing test reproducing it. Follow TDD cycle. Test proves fix 
 
 Never fix bugs without a test.
 
-## Testing Anti-Patterns
-
-When adding mocks or test utilities, read @testing-anti-patterns.md to avoid common pitfalls:
-
-- Testing mock behavior instead of real behavior
-- Adding test-only methods to production classes
-- Mocking without understanding dependencies
-- Testing frontend visuals or visual performance instead of functional behavior
-- Testing implementation details or tautological assertions about the code you just wrote
-
 ## Final Rule
 
 ```
-Production code → test exists and failed first
-Otherwise → not TDD
+Bug fix or risky logic → test exists and failed first
+Other non-trivial logic → tests ship in the same change
+Trivial code → no test
 ```
 
-No exceptions without your human partner's permission.
+Anything outside these tiers is your human partner's call.
