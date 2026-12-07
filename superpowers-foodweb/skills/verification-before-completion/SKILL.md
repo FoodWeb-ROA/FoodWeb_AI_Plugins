@@ -107,10 +107,10 @@ Skip any step = lying, not verifying
 
 Visual or interactive checks of an app in a browser (screenshots, clicking through flows, DOM/console/network inspection) follow these rules; the repo's own rule says how to start the app and which test account to use.
 
-- **Ask first.** In a local session, ask before running a UI test, and before telling a subagent to run one. Don't start one on your own initiative as a smoke test. A subagent runs a UI test only when its prompt says to.
-- **Interactive session (you, with the user present):** use Claude in Chrome. Read the tab context first, then open a new tab rather than reusing the user's tabs.
-- **Subagent:** use headless Chrome through the `chrome-devtools` MCP tools. Never drive the user's browser from a subagent.
-- **Evidence:** a snapshot or screenshot for layout, console messages for runtime errors, network requests for API failures. Web covers one platform; native apps need their own simulator or device check.
+- **Ask first.** In a local session, ask before running a UI test. Don't start one on your own initiative as a smoke test.
+- **Orchestrator only.** Only the main session drives a browser. A subagent never runs a UI test, and a subagent prompt never asks for one.
+- **Tool:** the Playwright MCP tools. Never Claude in Chrome or Chrome DevTools MCP for UI testing.
+- **Evidence:** an accessibility snapshot, or a screenshot for layout; console messages for runtime errors; network requests for API failures. Web covers one platform; native apps need their own simulator or device check.
 
 ## When To Apply
 
