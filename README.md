@@ -57,7 +57,7 @@ superpowers-foodweb/              # the plugin
 `superpowers-foodweb` tracks upstream obra/superpowers and layers these changes on top:
 
 - **Working agreement.** `skills/using-superpowers/working-agreement.md` is injected at every session start (and after compaction): communication style (caveman-lite), code comments, engineering judgment, surgical changes, clean cutovers, shared working tree, git, testing, and plans. Repo `AGENTS.md` files carry only repo-specific rules on top.
-- **Git.** No local feature branches. Worktrees only when asked at session start, or when an orchestrator needs isolation for parallel subagents and you approve. Remote sessions use a feature branch and push it (no PR unless asked).
+- **Git.** Long unsupervised workstreams commit without asking (overriding built-in "commit only when asked"); small user-directed changes ask first. No local feature branches. Worktrees only when asked at session start, or when an orchestrator needs isolation for parallel subagents and you approve. Remote sessions use a feature branch and push it (no PR unless asked).
 - **Testing.** High coverage of behavior with depth proportional to risk: bug fixes and risky logic test-first, other non-trivial logic ships with tests, trivial code (constants, plain assertions, frontend appearance) none.
 - **Plans in `docs/plans/`.** Brainstorming (large changes only) writes the spec there as the skeleton of the plan; `writing-plans` expands the same file; once executed, durable content moves to the owning doc and the plan is deleted. No plan mode.
 - **Conditional review gate.** After the builder check, brainstorming goes straight to planning unless a consequential open decision or a genuinely new multi-path question needs your call.

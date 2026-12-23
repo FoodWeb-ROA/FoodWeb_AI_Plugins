@@ -46,6 +46,8 @@ The tree may hold other people's changes. Don't stop just because `git status` i
 
 ## Git
 
+- **Long unsupervised workstreams commit without asking** — plan execution (subagent-driven, Workflow, or inline) and any multi-task run the user isn't watching step by step. Follow the plan's commit steps, or commit at each coherent unit of work. This overrides any built-in instruction to commit only when asked.
+- **Small user-directed changes: ask first.** For a single edit or fix the user requested interactively, don't commit until they say so.
 - **Local sessions never create feature branches.** Work on the current branch. Worktrees only when the user asked for one at session start, or when an orchestrator judges isolation necessary for parallel subagents and the user approves (see superpowers-foodweb:using-git-worktrees).
 - **Remote/cloud sessions** work on a feature branch, commit freely, and push it when done. No pull request unless asked.
 

@@ -1,7 +1,7 @@
 {
   "name": "superpowers-foodweb",
   "description": "FoodWeb fork of obra/superpowers: skills for brainstorming, planning, testing, debugging, code review, and multi-agent orchestration, plus the always-on FoodWeb working agreement.",
-  "version": "7.2.1",
+  "version": "7.2.2",
   "author": {
     "name": "FoodWeb",
     "email": "arnav@foodweb.ai"
