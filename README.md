@@ -57,11 +57,11 @@ superpowers-foodweb/              # the plugin
 `superpowers-foodweb` tracks upstream obra/superpowers and layers these changes on top:
 
 - **Working agreement.** `skills/using-superpowers/working-agreement.md` is injected at every session start (and after compaction): communication style (caveman-lite), code comments, engineering judgment, surgical changes, clean cutovers, shared working tree, git, testing, and plans. Repo `AGENTS.md` files carry only repo-specific rules on top.
-- **Git.** Local sessions commit only when asked, or during subagent/Workflow plan runs whose per-task commits were agreed at the plan handoff. No local feature branches. Worktrees only when asked at session start, or when an orchestrator needs isolation for parallel subagents and you approve. Remote sessions use a feature branch and push it (no PR unless asked).
+- **Git.** No local feature branches. Worktrees only when asked at session start, or when an orchestrator needs isolation for parallel subagents and you approve. Remote sessions use a feature branch and push it (no PR unless asked).
 - **Testing.** High coverage of behavior with depth proportional to risk: bug fixes and risky logic test-first, other non-trivial logic ships with tests, trivial code (constants, plain assertions, frontend appearance) none.
 - **Plans in `docs/plans/`.** Brainstorming (large changes only) writes the spec there as the skeleton of the plan; `writing-plans` expands the same file; once executed, durable content moves to the owning doc and the plan is deleted. No plan mode.
 - **Conditional review gate.** After the builder check, brainstorming goes straight to planning unless a consequential open decision or a genuinely new multi-path question needs your call.
-- **Automatic execution mode.** `writing-plans` picks Subagent-driven or Native from the plan's shape; it asks only to confirm per-task commits.
+- **Automatic execution mode.** `writing-plans` picks Subagent-driven or Native from the plan's shape and proceeds without asking.
 - **Visual companion on Claude Artifacts** instead of upstream's local server.
 - **Dynamic-workflow-aware execution** in `subagent-driven-development` and `dispatching-parallel-agents`.
 - **`writing-reference-docs`** skill: the shared reference-doc template and decision-record rule.

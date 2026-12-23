@@ -1,6 +1,6 @@
 ---
 name: executing-plans
-description: Use when executing an implementation plan in the current session as the implementer yourself — Native (inline) execution was chosen at the plan handoff, or per-task commits were not agreed
+description: Use when executing an implementation plan in the current session as the implementer yourself — Native (inline) execution was chosen at the plan handoff
 ---
 
 # Executing Plans
@@ -47,8 +47,6 @@ those, stop and ask.
 
 - You have a plan from superpowers-foodweb:writing-plans and Native (inline)
   execution was chosen at the handoff.
-- Per-task commits weren't agreed for a local session — this skill runs
-  uncommitted; subagent-driven development needs commits.
 - Tasks are mostly independent — the same precondition as
   superpowers-foodweb:subagent-driven-development.
 
@@ -204,11 +202,8 @@ read its output, and compare. Three outcomes:
   continue. The ruling is carried, not remembered: later tasks that touch
   the same interface read it from the ledger.
 
-Commit as the plan's commit steps say **only when per-task commits were
-agreed** (or in a remote session); otherwise skip commit steps and leave
-the work uncommitted — `task-done` records the task as uncommitted. A task
-that spans several commits is fine; BASE is what the review range is cut
-from, never `HEAD~1`.
+Commit as the plan's commit steps say. A task that spans several commits
+is fine; BASE is what the review range is cut from, never `HEAD~1`.
 
 ### 3. The completion contract
 
@@ -240,8 +235,7 @@ mark the todo complete and take the next task.
 ## Final Review
 
 Run `bash ../subagent-driven-development/scripts/review-package PLAN_FILE MERGE_BASE HEAD`
-(MERGE_BASE = the ledger's `Start:` SHA; HEAD = `WORKTREE` for an
-uncommitted run) and review from the file it prints.
+(MERGE_BASE = the ledger's `Start:` SHA) and review from the file it prints.
 
 **With a subagent tool:** dispatch the reviewer on the most capable
 available model — the whole-branch review is a judgment task — using

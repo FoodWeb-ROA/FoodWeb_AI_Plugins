@@ -93,17 +93,17 @@ Model Selection, the report statuses, the review semantics, and Common Rationali
 digraph when_to_use {
     "Have implementation plan?" [shape=diamond];
     "Tasks mostly independent?" [shape=diamond];
-    "Native chosen, or per-task commits not agreed?" [shape=diamond];
+    "Native chosen?" [shape=diamond];
     "subagent-driven-development" [shape=box];
     "executing-plans" [shape=box];
     "Manual execution or brainstorm first" [shape=box];
 
     "Have implementation plan?" -> "Tasks mostly independent?" [label="yes"];
     "Have implementation plan?" -> "Manual execution or brainstorm first" [label="no"];
-    "Tasks mostly independent?" -> "Native chosen, or per-task commits not agreed?" [label="yes"];
+    "Tasks mostly independent?" -> "Native chosen?" [label="yes"];
     "Tasks mostly independent?" -> "Manual execution or brainstorm first" [label="no - tightly coupled"];
-    "Native chosen, or per-task commits not agreed?" -> "executing-plans" [label="yes"];
-    "Native chosen, or per-task commits not agreed?" -> "subagent-driven-development" [label="no"];
+    "Native chosen?" -> "executing-plans" [label="yes"];
+    "Native chosen?" -> "subagent-driven-development" [label="no"];
 }
 ```
 
@@ -180,10 +180,7 @@ digraph process {
 
 ## Setup
 
-Work in the current checkout on the current branch. In a local session,
-this skill runs only with per-task commits your human partner agreed to
-(writing-plans asks at the handoff); without that agreement, use
-superpowers-foodweb:executing-plans uncommitted instead. Use
+Work in the current checkout on the current branch. Use
 superpowers-foodweb:using-git-worktrees only if your human partner asked for
 a worktree at session start; never auto-create one or stop to ask (that
 skill's precondition and branch policy govern).

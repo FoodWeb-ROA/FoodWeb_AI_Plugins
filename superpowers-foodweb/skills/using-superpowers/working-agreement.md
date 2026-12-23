@@ -46,7 +46,6 @@ The tree may hold other people's changes. Don't stop just because `git status` i
 
 ## Git
 
-- **Local sessions commit only when the user asks** — except during subagent-driven or Workflow plan execution whose per-task commits the user agreed to in advance (writing-plans asks at the handoff).
 - **Local sessions never create feature branches.** Work on the current branch. Worktrees only when the user asked for one at session start, or when an orchestrator judges isolation necessary for parallel subagents and the user approves (see superpowers-foodweb:using-git-worktrees).
 - **Remote/cloud sessions** work on a feature branch, commit freely, and push it when done. No pull request unless asked.
 

@@ -47,11 +47,7 @@ fi
 
 last=$(grep -v '^[[:space:]]*$' "$log" | tail -n 1) || last="(no output)"
 [ -f "$ledger" ] || printf '# SDD ledger — plan: %s\n' "$plan" > "$ledger"
-if [ "$(git rev-parse HEAD)" = "$(git rev-parse "$base")" ]; then
-  range="uncommitted since $(git rev-parse --short=7 "$base")"
-else
-  range="commits $(git rev-parse --short=7 "$base")..$(git rev-parse --short=7 HEAD)"
-fi
+range="commits $(git rev-parse --short=7 "$base")..$(git rev-parse --short=7 HEAD)"
 line="Task $n: complete ($range, tests: $cmd → $last)"
 printf '%s\n' "$line" >> "$ledger"
 echo "ledger: $line"

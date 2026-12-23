@@ -7,7 +7,7 @@ description: Use when you have a spec or requirements for a multi-step task, bef
 
 ## Overview
 
-Write implementation plans for an engineer who has not seen this codebase or this spec. Assume they write idiomatic code in the project's language once they know the exact interface and the exact test, and that they will make a reasonable choice wherever the plan leaves one open. What they cannot know is what you decided: which files, which names and signatures, which values from the spec, which tests prove each task. Document those. Give them the whole plan as bite-sized tasks. DRY. YAGNI. Tests per the working agreement. Commit steps per task — they run only when per-task commits are agreed (see Execution Handoff).
+Write implementation plans for an engineer who has not seen this codebase or this spec. Assume they write idiomatic code in the project's language once they know the exact interface and the exact test, and that they will make a reasonable choice wherever the plan leaves one open. What they cannot know is what you decided: which files, which names and signatures, which values from the spec, which tests prove each task. Document those. Give them the whole plan as bite-sized tasks. DRY. YAGNI. Tests per the working agreement. Frequent commits.
 
 **Announce at start:** "I'm using the writing-plans skill to create the implementation plan."
 
@@ -48,7 +48,7 @@ independently testable deliverable.
 - "Run it to make sure it fails" - step
 - "Implement the minimal code to make the test pass" - step
 - "Run the tests and make sure they pass" - step
-- "Commit" - step (skipped when the run is uncommitted)
+- "Commit" - step
 
 ## Plan Document Header
 
@@ -199,8 +199,6 @@ After saving and self-reviewing the plan, **choose the execution mode yourself**
 When signals conflict (many tasks but tightly sequential), the dominant constraint wins: **coupling beats count** — heavy interdependence pushes toward Native even with many tasks; broad independence pushes toward Subagent-driven even for a medium plan.
 
 **State the decision, then proceed** — e.g. "8 independent tasks across separate modules → executing subagent-driven." Link the plan so your human partner can read it, but don't pause for confirmation; they can redirect.
-
-**Commits.** In a local session, commits need your human partner's agreement (working agreement, Git). Native runs uncommitted unless they asked for commits. Subagent-driven needs per-task commits: if they haven't already agreed, ask once — "OK to commit after each task?" — and on a no, run Native uncommitted instead. Remote sessions commit freely.
 
 **If Subagent-driven:**
 - **REQUIRED SUB-SKILL:** Use superpowers-foodweb:subagent-driven-development
